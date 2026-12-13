@@ -193,7 +193,7 @@ test('PWA önbellek kapsamı ve manifest ikonları gerçek dosyalarla tutarlı',
   const sw = readFileSync(new URL('sw.js', docs), 'utf8');
   const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', docs), 'utf8'));
   const onbellek = sw.match(/const DOSYALAR = \[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map(ad => ad.slice(1, -1));
-  assert.match(sw, /kampus-geri-bildirim-v2/);
+  assert.match(sw, /kampus-geri-bildirim-v3/);
   const dosyalar = readdirSync(docs, {recursive:true, withFileTypes:true}).filter(girdi => girdi.isFile()).map(girdi => girdi.parentPath.endsWith('/lib') ? './lib/' + girdi.name : './' + girdi.name);
   assert.deepEqual(new Set(onbellek), new Set(['./', ...dosyalar]));
   for (const ikon of manifest.icons) {
@@ -310,4 +310,18 @@ test('Claude alıntısının 200 karakterden sonraki uydurma kısmı da elenir',
   const sonuc = claudeYaniti(yanit, [{metin}]);
   assert.equal(sonuc.atilan, 1);
   assert.deepEqual(sonuc.temalar[0].alintilar, [metin.slice(0, 200).trimEnd()]);
+});
+
+test('Olumsuz fiiller, çift olumsuz ve yeni tema kökleri', () => {
+  assert.equal(duygu('Wi-Fi yurtta hiç çekmiyor'), 'olumsuz');
+  assert.equal(duygu('Asansör sürekli arızalı, derse çıkamıyorum'), 'olumsuz');
+  assert.equal(duygu('Kantinde fiyatlar el yakıyor'), 'olumsuz');
+  assert.equal(duygu('Memnun değilim'), 'olumsuz');
+  assert.equal(duygu('Hiçbir sorun yaşamıyoruz, memnunuz'), 'olumlu');
+  assert.equal(duygu('Hiç sorun yok'), 'nötr');
+  assert.equal(duygu('Yurtta sorun yok ama yemek kötü'), 'olumsuz');
+  assert.deepEqual(temaBul('Otobüsler zamanında geliyor'), ['ulasim']);
+  assert.deepEqual(temaBul('Bisiklet park yeri yetersiz'), ['ulasim']);
+  assert.deepEqual(temaBul('Hocalar çok ilgili'), ['akademik']);
+  assert.ok(temaBul('Kantinde fiyatlar el yakıyor').includes('yemek'));
 });

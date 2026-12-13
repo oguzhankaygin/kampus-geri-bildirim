@@ -8,14 +8,14 @@ export const temalar = {
   bakim: 'Temizlik ve bakım', ucret: 'Ücretler ve burs', diger: 'Diğer',
 };
 const kokler = {
-  ulasim: 'ulaşım otobüs ring servis metro durak durağ sefer yoğunlu yoğunluk',
+  ulasim: 'ulaşım otobüs ring servis metro durak durağ sefer yoğunlu yoğunluk bisiklet otopark park_yer',
   barinma: 'barınma yurt kontenjan oda kira kyk',
-  yemek: 'yemek menü porsiyon kuyruk kuyruğ',
+  yemek: 'yemek menü porsiyon kuyruk kuyruğ kantin kafeterya',
   kutuphane: 'kütüphane çalışma_masa priz sessiz 7/24',
   internet: 'wifi wi-fi eduroam internet bağlantı obs sistem',
   erisim: 'erişilebilir rampa asansör engelli görme işitme',
   guvenlik: 'aydınlatma karanlık karanlığ güvenlik güvenliğ kamera',
-  akademik: 'ders_kay danışman not sınav_takvim devamsızlık devamsızlığ',
+  akademik: 'ders_kay danışman not sınav_takvim devamsızlık devamsızlığ hoca akademisyen',
   saglik: 'revir mediko psikolojik_danış psikolojik_destek',
   sosyal: 'kulüp kulüb etkinlik etkinliğ topluluk topluluğ sosyal',
   bakim: 'tuvalet temizlik temizliğ ısıtma klima bozuk bakım',
@@ -26,6 +26,7 @@ const sozcukler = metin => metin.toLocaleLowerCase('tr').match(/7\/24|wi-fi|\p{L
 function kokUyuyor(sozcuk, kok) {
   if (kok === 'yemek' && sozcuk.startsWith('yemekhane')) return ek.test(sozcuk.slice(9));
   if (kok === 'kay' || kok === 'danış') return sozcuk.startsWith(kok);
+  if (kok === 'zam' && sozcuk.startsWith('zaman')) return false;
   return sozcuk.startsWith(kok) && sozcuk.length - kok.length <= 12 && ek.test(sozcuk.slice(kok.length));
 }
 const sozluk = new Map();
@@ -57,7 +58,9 @@ export function temaBul(metin) {
 }
 
 const oneriIsareti = /^(?:(?:olsa(?:ydı)?|eklensin|öneri(?:m|miz|yorum)?|artırılsın|arttırılsın|azaltılsın|yapılsın|uzatılsın|açılsın)|\p{L}+(?:meli|malı)(?:yız|siniz|dır|dir)?)$/u;
-const olumsuzIsaret = /^(?:geç$|yok$|zor$|değil$|saatlerce$|yetersiz|bozuk|gecik|pahalı|kalabalık|çalışmıyor|kesiliyor|soğuk|eksik|kötü|yoğunluk|yetmiyor|yetişmiyor|yetmez|beğenmedi|beğenmemiş|beğenmiyor|kopuyor|çöküyor|kirli|dolu(?:$|dur$|ydu$)|kapalı|bulunmuyor|sorun|şik[âa]yet|mağdur)/u;
+const olumsuzIsaret = /^(?:geç$|yok$|zor$|değil(?:im|iz|ler|dir)?$|saatlerce$|yetersiz|bozuk|gecik|pahalı|kalabalık|çalışmıyor|kesiliyor|soğuk|eksik|kötü|yoğunluk|yetmiyor|yetişmiyor|yetmez|beğenmedi|beğenmemiş|beğenmiyor|kopuyor|çöküyor|kirli|dolu(?:$|dur$|ydu$)|kapalı|bulunmuyor|sorun|şik[âa]yet|mağdur|arıza|güvensiz)/u;
+// "çekmiyor", "çıkamıyorum", "binemiyoruz" gibi olumsuz fiiller de şikâyettir.
+const olumsuzFiil = /^\p{L}{2,}m[ıiuü]yor(?:um|uz|lar|sun|sunuz)?$/u;
 const olumluIsaretler = ['güzel', 'teşekkür', 'memnun', 'iyi', 'harika', 'ilgili', 'başarılı'];
 const sureBirimleri = new Set(['dk', 'dakika', 'dakikadır', 'saat', 'saattir', 'sn', 'saniye', 'saniyedir']);
 
@@ -76,7 +79,13 @@ export function duyguAnalizi(metin) {
   const kelimeler = sozcukler(metin);
   const oneriVar = oneriBul(kelimeler);
   const olumsuz = kelimeler.some((kelime, i) => {
+    // "hiçbir sorun yaşamıyoruz" çift olumsuzdur; şikâyet sayılmaz.
+    const hicbir = baglamda(kelimeler, i, s => s === 'hiçbir' || s === 'hiç');
+    if (kokUyuyor(kelime, 'sorun') && hicbir) return false;
+    if (kelime === 'yok' && /^(?:sorun|şik[âa]yet|problem)/u.test(kelimeler[i - 1] ?? '')) return false;
     if (olumsuzIsaret.test(kelime) && !kokUyuyor(kelime, 'sorunsuz')) return true;
+    if (olumsuzFiil.test(kelime)) return !baglamda(kelimeler, i, s => kokUyuyor(s, 'sorun') || kokUyuyor(s, 'şikâyet'));
+    if (kelime === 'yakıyor') return baglamda(kelimeler, i, s => kokUyuyor(s, 'fiyat') || kokUyuyor(s, 'ücret'));
     if (kelime === 'uzun') return baglamda(kelimeler, i, s => /^(?:kuyru[kğ]|bekle)/.test(s));
     if (kelime === 'arttı' || kelime === 'yüksek' || kokUyuyor(kelime, 'zam')) {
       return baglamda(kelimeler, i, s => kokUyuyor(s, 'fiyat') || kokUyuyor(s, 'ücret'));
@@ -88,7 +97,7 @@ export function duyguAnalizi(metin) {
   });
   if (olumsuz) return {duygu: 'olumsuz', oneriVar};
   if (oneriVar) return {duygu: 'öneri', oneriVar};
-  const olumlu = kelimeler.some(kelime => kelime.startsWith('beğen') ||
+  const olumlu = kelimeler.some(kelime => kelime.startsWith('beğen') || kelime.startsWith('memnun') ||
     olumluIsaretler.some(kok => kokUyuyor(kelime, kok)));
   return {duygu: olumlu ? 'olumlu' : 'nötr', oneriVar};
 }
