@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Öğrenci geri bildirimlerini temalara ayırın ve kişisel bilgileri maskeleyerek toplu rapor hazırlayın.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#122b28">
+  <title>Kampüs Geri Bildirim Raporu</title>
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="atla" href="#girdi">Veri girişine geç</a>
+  <header class="ust">
+    <div class="cerceve ust-icerik">
+      <a class="marka" href="#baslangic"><img src="./ikon.svg" alt="" width="36" height="36"> Kampüs Geri Bildirim Raporu</a>
+      <div class="eylemler">
+        <button id="tema-modu" type="button">Temayı değiştir</button>
+        <button id="sil" type="button">Verilerimi sil</button>
+      </div>
+    </div>
+  </header>
+  <main id="baslangic">
+    <div class="giris">
+      <div class="cerceve">
+        <nav aria-label="Rapor hazırlama adımları">
+          <a href="#girdi">1. Veri girişi</a>
+          <a href="#analiz">2. Tema özeti</a>
+          <a href="#rapor">3. Rapor</a>
+        </nav>
+        <h1>Öğrenci görüşlerini<br class="masaustu"> toplu rapora dönüştürün.</h1>
+        <p>Anket yanıtlarını, toplantı notlarını ve mesajları temalara ayırın. Kampüsleri karşılaştırın ve yönetime sunulacak raporu hazırlayın.</p>
+      </div>
+    </div>
+    <div class="cerceve calisma">
+      <p class="gizlilik"><strong>Veriler bu tarayıcıda saklanır.</strong> KVKK kapsamında ham geri bildirim paylaşılmadan önce kişisel veriler çıkarılmalı. Paylaşmadan önce maskelenmiş metni de gözden geçirin.</p>
+      <p id="durum" role="status" aria-atomic="true"></p>
+      <section id="girdi" aria-labelledby="girdi-baslik" tabindex="-1">
+        <h2 id="girdi-baslik">Veri girişi</h2>
+        <div class="girdi-ust">
+          <label>Girdi biçimi
+            <select id="tur">
+              <option value="otomatik">Otomatik algıla</option>
+              <option value="csv">CSV</option>
+              <option value="satir">Her satır bir kayıt</option>
+              <option value="paragraf">Her paragraf bir kayıt</option>
+            </select>
+          </label>
+          <label>CSV veya TXT dosyası
+            <input id="dosya" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values">
+          </label>
+        </div>
+        <label>Geri bildirimler
+          <textarea id="ham" rows="7" aria-describedby="girdi-ipucu" placeholder="Anket çıktısını veya geri bildirimleri buraya yapıştırın."></textarea>
+        </label>
+        <p id="girdi-ipucu" class="ikincil">Geri bildirimleri ayrı satırlara yazın. Bir kayıt birkaç satır sürüyorsa paragraf biçimini seçin ve kayıtlar arasına boş satır bırakın. CSV’nin ilk satırı sütun başlıklarını içermeli.</p>
+        <div class="eylemler">
+          <button class="birincil" id="incele" type="button">Geri bildirimleri incele</button>
+          <button id="ornek" type="button">Örnek anketi yükle</button>
+        </div>
+        <fieldset id="sutunlar" hidden>
+          <legend>CSV sütunları</legend>
+          <div class="alanlar">
+            <label>Geri bildirim <select id="metin-sutun"></select></label>
+            <label>Kampüs veya birim <select id="birim-sutun"></select></label>
+            <label>Tarih <select id="tarih-sutun"></select></label>
+          </div>
+          <p id="sutun-ornek" class="ikincil"></p>
+        </fieldset>
+      </section>
+      <section id="analiz" aria-labelledby="analiz-baslik" tabindex="-1">
+        <div class="bolum-ust">
+          <div><h2 id="analiz-baslik">Tema özeti</h2><p id="sayim" class="ikincil">Geri bildirimleri inceleyince temalar burada görünür.</p></div>
+          <label>Kampüs veya birim <select id="filtre" disabled><option value="">Tümü</option></select></label>
+        </div>
+        <div id="temalar"></div>
+        <p id="tema-notu" class="ikincil" hidden>Bir kayıt birden fazla temaya girebilir. Kampüs filtresi raporu ve indirmeleri de günceller.</p>
+        <div id="kayit-panel" hidden>
+          <h3 id="kayit-baslik" tabindex="-1"></h3>
+          <p id="kayit-sayfa" class="ikincil"></p>
+          <ul id="kayitlar"></ul>
+          <div class="eylemler">
+            <button id="onceki" type="button">Önceki kayıtlar</button>
+            <button id="sonraki" type="button">Sonraki kayıtlar</button>
+          </div>
+        </div>
+      </section>
+      <section id="rapor" aria-labelledby="rapor-baslik" tabindex="-1">
+        <h2 id="rapor-baslik">Rapor</h2>
+        <p id="rapor-bos" class="ikincil">Önizleme ve indirmeler için önce geri bildirimleri inceleyin.</p>
+        <div id="rapor-araclari" hidden>
+          <div class="alanlar">
+            <label>Rapor başlığı <input id="baslik" placeholder="Kampüs Geri Bildirim Raporu" maxlength="180"></label>
+            <label>Muhatap kurum <input id="kurum" placeholder="Örnek Üniversitesi" maxlength="180"></label>
+            <label>Dönem <input id="donem" placeholder="2026–2027 Güz Dönemi" maxlength="100"></label>
+            <label>Katılım bilgisi (isteğe bağlı) <input id="katilim" maxlength="180"></label>
+            <label>Yöntem notu (isteğe bağlı) <input id="yontemNotu" maxlength="500"></label>
+          </div>
+          <div class="eylemler">
+            <button class="birincil" id="md" type="button">Markdown indir</button>
+            <button id="kopyala" type="button">Raporu kopyala</button>
+            <button id="yazdir" type="button">Raporu yazdır</button>
+            <button id="csv" type="button">Tema CSV’sini indir</button>
+          </div>
+          <details>
+            <summary>Üst yazı taslağı</summary>
+            <div class="alanlar">
+              <label>Muhatap birim <input id="ust-birim" maxlength="180"></label>
+              <label>İmzalayan <input id="imzaci" maxlength="180"></label>
+            </div>
+            <label>Taslak <textarea id="ust-yazi" rows="9" readonly></textarea></label>
+            <button id="ust-kopyala" type="button">Üst yazıyı kopyala</button>
+          </details>
+          <details>
+            <summary>Claude ile raporu derinleştir</summary>
+            <p>Maskelenmiş örnekleri ve tema özetini kendi Claude hesabınızda inceletebilirsiniz. Açmadan veya yapıştırmadan önce istemi gözden geçirin.</p>
+            <label>Claude istemi <textarea id="istem" rows="5" readonly></textarea></label>
+            <div class="eylemler">
+              <button id="istem-kopyala" type="button">İstemi kopyala</button>
+              <a id="claude-ac" class="dugme" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude’da aç</a>
+            </div>
+            <p id="istem-yol" class="ikincil"></p>
+            <label>Claude yanıtı <textarea id="claude-yanit" rows="5" placeholder="Claude’un JSON yanıtını yapıştırın."></textarea></label>
+            <div class="eylemler">
+              <button id="claude-ekle" type="button">Yanıtı rapora ekle</button>
+              <button id="claude-sil" type="button" hidden>Claude değerlendirmesini kaldır</button>
+            </div>
+            <p id="claude-durum" role="status" aria-atomic="true"></p>
+          </details>
+          <div id="kopya-panel" hidden><label>Kopyalanacak metin <textarea id="kopya" rows="6" readonly></textarea></label></div>
+        </div>
+        <article id="onizleme" aria-label="Rapor önizlemesi" hidden></article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

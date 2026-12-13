@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Kampüs Geri Bildirim Raporu",
+  "short_name": "Kampüs Raporu",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf2ed",
+  "theme_color": "#122b28",
+  "icons": [
+    {"src": "./ikon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "./ikon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "./ikon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
