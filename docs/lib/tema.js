@@ -22,7 +22,9 @@ const kokler = {
   ucret: 'ücret burs harç fiyat zam yemek_kart yemekhane_kart',
 };
 const ek = /^(?:(?:lar|ler|ları|leri|daki|deki|taki|teki|dan|den|tan|ten|da|de|ta|te|ın|in|un|ün|nın|nin|nun|nün|ya|ye|na|ne|yı|yi|yu|yü|sı|si|su|sü|ım|im|um|üm|mız|miz|muz|müz|ımız|imiz|umuz|ümüz|sız|siz|suz|süz|la|le|lık|lik|luk|lük|a|e|ı|i|u|ü|m|n)){0,4}$/u;
-const sozcukler = metin => metin.toLocaleLowerCase('tr').match(/7\/24|wi-fi|\p{L}+|\d+/gu) ?? [];
+// Türkçe yerel ayarlı dönüşüm pahalıdır; yalnız I/İ varsa gerekir, diğer harflerde toLowerCase aynı sonucu verir.
+const kucuk = metin => /[Iİ]/.test(metin) ? metin.toLocaleLowerCase('tr') : metin.toLowerCase();
+const sozcukler = metin => kucuk(metin).match(/7\/24|wi-fi|\p{L}+|\d+/gu) ?? [];
 function kokUyuyor(sozcuk, kok) {
   if (kok === 'yemek' && sozcuk.startsWith('yemekhane')) return ek.test(sozcuk.slice(9));
   if (kok === 'kay' || kok === 'danış') return sozcuk.startsWith(kok);
@@ -128,7 +130,7 @@ const durak = new Set('ve veya bir bu şu o ile için de da çok ama daha olarak
 const maskeKelime = /\[(?:e-posta|iban|telefon|öğrenci no|t\.c\. kimlik no|kullanıcı adı|ad|oda no)\]/g;
 function ifadeler(metin) {
   const sonuc = new Set();
-  for (const bolum of metin.toLocaleLowerCase('tr').replace(maskeKelime, '|').split(/[.!?…;|\r\n]/u)) {
+  for (const bolum of kucuk(metin).replace(maskeKelime, '|').split(/[.!?…;|\r\n]/u)) {
     const kelimeler = bolum.match(/\p{L}+/gu)?.filter(kelime => !durak.has(kelime)) ?? [];
     for (let i = 0; i < kelimeler.length - 1; i++) {
       const ilk = kelimeler[i], ikinci = kelimeler[i + 1], ucuncu = kelimeler[i + 2];

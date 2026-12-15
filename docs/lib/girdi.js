@@ -1,5 +1,10 @@
 const harf = /\p{L}/u;
-const sade = metin => metin.normalize('NFC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('tr');
+const sade = metin => {
+  const t = metin.trim();
+  if (!t) return '';
+  const n = t.normalize('NFC').replace(/\s+/gu, ' ');
+  return /[Iİ]/.test(n) ? n.toLocaleLowerCase('tr') : n.toLowerCase();
+};
 
 function csvOku(metin, ayirici, sinir = Infinity) {
   const satirlar = [];
@@ -27,7 +32,8 @@ function csvOku(metin, ayirici, sinir = Infinity) {
 }
 
 export function sutunOner(basliklar) {
-  const adlar = basliklar.map(sade);
+  // Gerçek anket dışa aktarımları birkaç yüz sütunu geçmez; kötü girdide binlerce boş sütunu tarama.
+  const adlar = basliklar.slice(0, 300).map(sade);
   const tarih = adlar.findIndex(ad => /zaman damgası|timestamp|start time|completion time|başlangıç (?:zamanı|saati)|tamamlanma (?:zamanı|saati)|tarih/.test(ad));
   const kisaBirim = adlar.findIndex(ad => /^(?:kampüs|kampus|fakülte|yerleşke|birim|bölüm)(?: adı| seçimi)?$/.test(ad));
   const birim = kisaBirim >= 0 ? kisaBirim : adlar.findIndex(ad =>

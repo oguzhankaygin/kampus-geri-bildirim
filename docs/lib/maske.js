@@ -13,7 +13,10 @@ const kurallar = [
 
 export function maskele(metin = '') {
   let sayi = 0;
+  const rakam = /\d/.test(metin), et = metin.includes('@');
   for (const [etiket, desen, onEk] of kurallar) {
+    // Ucuz ön kontrol: çoğu yorumda rakam ya da @ yoktur, pahalı desenleri hiç çalıştırma.
+    if ((etiket === 'e-posta' || etiket === 'kullanıcı adı') ? !et : etiket !== 'ad' && !rakam) continue;
     metin = metin.replace(desen, (...eslesme) => {
       sayi++;
       return `${onEk ? eslesme[1] : ''}[${etiket}]`;

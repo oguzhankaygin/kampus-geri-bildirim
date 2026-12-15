@@ -1,4 +1,4 @@
-const ONBELLEK = 'kampus-geri-bildirim-v3';
+const ONBELLEK = 'kampus-geri-bildirim-v4';
 const DOSYALAR = [
   './', './index.html', './stil.css', './app.js', './manifest.webmanifest',
   './ikon.svg', './ikon-192.png', './ikon-512.png', './sw.js',
