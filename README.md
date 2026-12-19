@@ -4,7 +4,7 @@
 
 ## Kullanım
 
-1. Anket CSV’sini veya bir TXT dosyasını yükleyin, metni yapıştırın ya da Örnek Üniversitesi’nin 40 kurgusal kaydını açın. Düz metinde her satıra bir geri bildirim yazın. Çok satırlı kayıtlar için paragraf biçimini seçin ve araya boş satır bırakın. Otomatik seçim yanılırsa girdi biçimini elle seçin. CSV’de ilk satır sütun başlıklarını içermelidir.
+1. Anket CSV’sini, Google Forms veya Microsoft Forms yanıtlarının Excel (.xlsx) dosyasını ya da bir TXT dosyasını yükleyin, metni yapıştırın ya da Örnek Üniversitesi’nin 40 kurgusal kaydını açın. Düz metinde her satıra bir geri bildirim yazın. Çok satırlı kayıtlar için paragraf biçimini seçin ve araya boş satır bırakın. Otomatik seçim yanılırsa girdi biçimini elle seçin. CSV’de ilk satır sütun başlıklarını içermelidir.
 2. Geri bildirimleri inceleyin. CSV’de metin, kampüs veya birim ve tarih sütunlarını kontrol edin. Kayıt sayımında boş, yinelenen ve maskelenen öğeleri görebilirsiniz.
 3. Bir tema seçip maskelenmiş kayıtları gözden geçirin. Kaydı başka bir temaya taşımak için önceki etiketi kaldırın, yeni etiketi seçin ve kaydedin. Kampüs filtresi özet, rapor ve dışa aktarma kapsamını birlikte değiştirir.
 4. Rapor başlığını, kurumu ve dönemi girin. Biliyorsanız katılım bilgisini ve yöntem notunu ekleyin. Önizlemeyi inceleyin, Markdown indirin, kopyalayın veya A4 yazdırın. Tema tablosu ayrıca CSV olarak indirilebilir. Üst yazı taslağındaki yer tutucuları gönderimden önce tamamlayın.

@@ -1,9 +1,9 @@
-const ONBELLEK = 'kampus-geri-bildirim-v4';
+const ONBELLEK = 'kampus-geri-bildirim-v5';
 const DOSYALAR = [
   './', './index.html', './stil.css', './app.js', './manifest.webmanifest',
   './ikon.svg', './ikon-192.png', './ikon-512.png', './sw.js',
   './lib/girdi.js', './lib/maske.js', './lib/tema.js',
-  './lib/rapor.js', './lib/claude.js', './lib/ornek.js',
+  './lib/rapor.js', './lib/claude.js', './lib/ornek.js', './lib/xlsx.js',
 ];
 const adresler = new Set(DOSYALAR.map(dosya => new URL(dosya, self.registration.scope).href));
 

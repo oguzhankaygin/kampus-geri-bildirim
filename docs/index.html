@@ -50,14 +50,14 @@
               <option value="paragraf">Her paragraf bir kayıt</option>
             </select>
           </label>
-          <label>CSV veya TXT dosyası
-            <input id="dosya" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values">
+          <label>Excel, CSV veya TXT dosyası
+            <input id="dosya" type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,text/plain,text/tab-separated-values">
           </label>
         </div>
         <label>Geri bildirimler
           <textarea id="ham" rows="7" aria-describedby="girdi-ipucu" placeholder="Anket çıktısını veya geri bildirimleri buraya yapıştırın."></textarea>
         </label>
-        <p id="girdi-ipucu" class="ikincil">Geri bildirimleri ayrı satırlara yazın. Bir kayıt birkaç satır sürüyorsa paragraf biçimini seçin ve kayıtlar arasına boş satır bırakın. CSV’nin ilk satırı sütun başlıklarını içermeli.</p>
+        <p id="girdi-ipucu" class="ikincil">Geri bildirimleri ayrı satırlara yazın. Bir kayıt birkaç satır sürüyorsa paragraf biçimini seçin ve kayıtlar arasına boş satır bırakın. CSV’nin ilk satırı sütun başlıklarını içermeli. Google Forms veya Microsoft Forms yanıtlarının Excel (.xlsx) dosyasını doğrudan seçebilirsiniz; ilk görünür sayfa okunur.</p>
         <div class="eylemler">
           <button class="birincil" id="incele" type="button">Geri bildirimleri incele</button>
           <button id="ornek" type="button">Örnek anketi yükle</button>

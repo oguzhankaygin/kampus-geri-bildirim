@@ -1,4 +1,5 @@
-import {girdiOku} from './lib/girdi.js';
+import {csvYaz, girdiOku} from './lib/girdi.js';
+import {xlsxSatirlari} from './lib/xlsx.js';
 import {maskele} from './lib/maske.js';
 import {duyguAnalizi, temaBul, temaOzeti, temalar} from './lib/tema.js';
 import {raporMarkdown, raporMetni, raporCsv, ustYazi, yuzde} from './lib/rapor.js';
@@ -248,7 +249,7 @@ function incele(mesaj = '') {
   etkinTur = yeniTur;
   hazirla(ayni ? sonuc?.sutunlar : undefined, ayni ? $('filtre').value : '');
   sakla();
-  bildir([mesaj || (maskeli.length ? 'Geri bildirimler incelendi.' : 'İncelenecek geri bildirim bulunamadı.'), sonuc.uyari].filter(Boolean).join(' '));
+  bildir([mesaj, maskeli.length ? (mesaj ? '' : 'Geri bildirimler incelendi.') : 'İncelenecek geri bildirim bulunamadı.', sonuc.uyari].filter(Boolean).join(' '));
 }
 $('incele').addEventListener('click', () => incele());
 $('ornek').addEventListener('click', () => {
@@ -256,14 +257,28 @@ $('ornek').addEventListener('click', () => {
   $('tur').value = 'csv';
   incele('Örnek Üniversitesi’nin 40 kurgusal geri bildirimi yüklendi.');
 });
+let dosyaSirasi = 0;
 $('dosya').addEventListener('change', async () => {
   const dosya = $('dosya').files[0];
   if (!dosya) return;
+  const sira = ++dosyaSirasi;
+  const excel = /\.xls[xm]?$/i.test(dosya.name) || dosya.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   try {
-    $('ham').value = await dosya.text();
-    $('tur').value = /\.(csv|tsv)$/i.test(dosya.name) ? 'csv' : 'satir';
-    incele();
-  } catch { bildir('Dosya okunamadı. Metni yapıştırarak tekrar deneyin.'); }
+    if (dosya.size > 20 * 1024 * 1024) return bildir('Dosya boyutu 20 MB sınırını aşıyor.');
+    if (excel) {
+      const {satirlar, sayfa, atlananSayfa} = await xlsxSatirlari(await dosya.arrayBuffer());
+      if (sira !== dosyaSirasi) return;
+      $('ham').value = csvYaz(satirlar);
+      $('tur').value = 'csv';
+      incele(`Excel dosyasının “${sayfa}” sayfası okundu.${atlananSayfa ? ` Diğer ${atlananSayfa} sayfa atlandı.` : ''}`);
+    } else {
+      const metin = await dosya.text();
+      if (sira !== dosyaSirasi) return;
+      $('ham').value = metin;
+      $('tur').value = /\.(csv|tsv)$/i.test(dosya.name) ? 'csv' : 'satir';
+      incele();
+    }
+  } catch (hata) { if (sira === dosyaSirasi) bildir(excel ? hata.message : 'Dosya okunamadı. Metni yapıştırarak tekrar deneyin.'); }
   finally { $('dosya').value = ''; }
 });
 for (const ad of sutunlar) $(ad + '-sutun').addEventListener('change', () => {
@@ -325,6 +340,7 @@ $('tema-modu').addEventListener('click', () => {
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renkGoster);
 $('sil').addEventListener('click', () => {
+  dosyaSirasi++;
   if (!confirm('Bu tarayıcıdaki geri bildirimler, rapor bilgileri ve düzenlemeler silinsin mi?')) return;
   try { localStorage.removeItem(anahtar); depolamaSorunu = false; }
   catch { depolamaSorunu = true; }

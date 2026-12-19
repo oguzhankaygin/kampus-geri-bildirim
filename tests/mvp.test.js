@@ -193,7 +193,7 @@ test('PWA önbellek kapsamı ve manifest ikonları gerçek dosyalarla tutarlı',
   const sw = readFileSync(new URL('sw.js', docs), 'utf8');
   const manifest = JSON.parse(readFileSync(new URL('manifest.webmanifest', docs), 'utf8'));
   const onbellek = sw.match(/const DOSYALAR = \[([\s\S]*?)\];/)[1].match(/'[^']+'/g).map(ad => ad.slice(1, -1));
-  assert.match(sw, /kampus-geri-bildirim-v4/);
+  assert.match(sw, /kampus-geri-bildirim-v5/);
   const dosyalar = readdirSync(docs, {recursive:true, withFileTypes:true}).filter(girdi => girdi.isFile()).map(girdi => girdi.parentPath.endsWith('/lib') ? './lib/' + girdi.name : './' + girdi.name);
   assert.deepEqual(new Set(onbellek), new Set(['./', ...dosyalar]));
   for (const ikon of manifest.icons) {

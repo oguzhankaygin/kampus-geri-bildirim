@@ -8,27 +8,33 @@ const sade = metin => {
 
 function csvOku(metin, ayirici, sinir = Infinity) {
   const satirlar = [];
-  let satir = [], alan = '', tirnak = false;
+  // serbest: tırnaklı alanın dışında kalan tırnak sayısı; doğru ayraçta RFC 4180 CSV'de sıfırdır.
+  let satir = [], alan = '', tirnak = false, serbest = 0;
   for (let i = 0; i < metin.length; i++) {
     const c = metin[i];
     if (tirnak) {
       if (c !== '"') alan += c;
       else if (metin[i + 1] === '"') { alan += c; i++; }
-      else tirnak = false;
+      else {
+        tirnak = false;
+        const sonraki = metin[i + 1];
+        if (sonraki !== undefined && sonraki !== ayirici && sonraki !== '\n' && sonraki !== '\r') serbest++;
+      }
     } else if (c === '"' && !alan) tirnak = true;
+    else if (c === '"') { serbest++; alan += c; }
     else if (c === ayirici || c === '\n' || c === '\r') {
       satir.push(alan);
       alan = '';
       if (c !== ayirici) {
         satirlar.push(satir);
-        if (satirlar.length >= sinir) return {satirlar, kirik: false};
+        if (satirlar.length >= sinir) return {satirlar, kirik: false, serbest};
         satir = [];
         if (c === '\r' && metin[i + 1] === '\n') i++;
       }
     } else alan += c;
   }
   if (alan || satir.length || (metin && !/[\r\n]$/.test(metin))) satirlar.push([...satir, alan]);
-  return {satirlar, kirik: tirnak};
+  return {satirlar, kirik: tirnak, serbest};
 }
 
 export function sutunOner(basliklar) {
@@ -53,8 +59,8 @@ export function girdiOku(metin, {tur = 'otomatik', sutunlar, paragraf = false} =
       const dolu = sonuc.satirlar.filter(satir => satir.some(alan => alan.trim())).slice(0, 21);
       const genislik = dolu[0]?.length ?? 0;
       const eslesen = dolu.slice(1).filter(satir => satir.length === genislik).length;
-      return {ayirici, dolu, puan: genislik > 1 ? (eslesen + 1) / (dolu.length || 1) * 100 + Math.min(genislik, 20) : 0, eslesen};
-    }).sort((a, b) => b.puan - a.puan);
+      return {ayirici, dolu, puan: genislik > 1 ? (eslesen + 1) / (dolu.length || 1) * 100 + Math.min(genislik, 20) : 0, eslesen, serbest: sonuc.serbest};
+    }).sort((a, b) => (b.puan > 0) - (a.puan > 0) || a.serbest - b.serbest || b.puan - a.puan);
     const aday = adaylar[0];
     const baslik = aday.dolu[0] ?? [];
     const tahmin = sutunOner(baslik);
@@ -97,4 +103,12 @@ export function girdiOku(metin, {tur = 'otomatik', sutunlar, paragraf = false} =
     kayitlar.push({id, metin: yorum, birim: (satir[secim.birim] ?? '').trim(), tarih: (satir[secim.tarih] ?? '').trim()});
   }
   return {tur, basliklar, sutunlar: secim, kayitlar, bos, yinelenen, uyari};
+}
+
+// Excel satırlarını mevcut CSV okuyucusunun kayıpsız geri okuyacağı virgüllü metne çevirir.
+export function csvYaz(satirlar) {
+  return satirlar.map(satir => satir.map(alan => {
+    const metin = String(alan ?? '');
+    return /[",;\t\r\n]/.test(metin) || /^\s|\s$/.test(metin) ? `"${metin.replaceAll('"', '""')}"` : metin;
+  }).join(',')).join('\n');
 }
